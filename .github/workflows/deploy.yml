@@ -1,0 +1,65 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        run: pnpm --dir apps/web build
+
+      - name: Build api
+        run: pnpm --dir apps/api build
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${{ secrets.DEPLOY_PORT }}" -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy web
+        run: |
+          rsync -rz --delete --chown=jansky-design.com_8hivck3l0d:psacln \
+            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.DEPLOY_PORT }}" \
+            apps/web/dist/ \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:/var/www/vhosts/jansky-design.com/wichtel.jansky-design.com/httpdocs/"
+
+      - name: Deploy server
+        run: |
+          rsync -rz \
+            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.DEPLOY_PORT }}" \
+            apps/api/dist/server.mjs deploy/server/package.json deploy/server/ecosystem.config.cjs deploy/server/.env.example deploy/server/apache-wichtel.conf \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:/var/www/vhosts/jansky-design.com/wichtel.jansky-design.com/wichtel-server/"
+          rsync -rz --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.DEPLOY_PORT }}" \
+            apps/api/drizzle/ \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:/var/www/vhosts/jansky-design.com/wichtel.jansky-design.com/wichtel-server/drizzle/"
+          ssh -i ~/.ssh/deploy_key -p ${{ secrets.DEPLOY_PORT }} \
+            "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+            'export PATH=/usr/local/bin:$PATH; cd /var/www/vhosts/jansky-design.com/wichtel.jansky-design.com/wichtel-server && npm install --omit=dev --no-audit --no-fund --silent && (pm2 restart wichtel-api || pm2 start ecosystem.config.cjs) && pm2 save'
