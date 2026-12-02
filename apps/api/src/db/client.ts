@@ -25,6 +25,10 @@ export const pool = mysql.createPool({
   charset: 'utf8mb4',
 });
 
+pool.on('connection', (connection) => {
+  void connection.query("SET time_zone = '+00:00'");
+});
+
 export const db = drizzle(pool, { schema, mode: 'default' });
 
 export type DbExecutor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
