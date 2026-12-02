@@ -1,0 +1,1 @@
+ALTER TABLE `participants` ADD `access_opened_at` datetime(3);

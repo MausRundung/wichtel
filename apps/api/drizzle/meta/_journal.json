@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1796071132722,
+      "tag": "0000_condemned_zemo",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1796216910398,
+      "tag": "0001_unique_speed_demon",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796218772840,
+      "tag": "0002_simplify_model_drop",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796218781134,
+      "tag": "0003_simplify_model_add_exclusions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796300000000,
+      "tag": "0004_wishlist_items_nudge",
+      "breakpoints": true
+    }
+  ]
+}
