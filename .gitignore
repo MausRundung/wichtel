@@ -5,3 +5,6 @@ dist/
 .DS_Store
 *.log
 .vite/
+deploy/wichtel-web/
+deploy/wichtel-server/
+flow-test-report/

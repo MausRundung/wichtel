@@ -6,6 +6,7 @@
     "dev": "pnpm -r --parallel dev",
     "dev:api": "pnpm --dir apps/api dev",
     "dev:web": "pnpm --dir apps/web dev",
+    "build": "pnpm --dir apps/web build && pnpm --dir apps/api build",
     "lint": "eslint . --max-warnings=0",
     "db:generate": "pnpm --dir apps/api db:generate",
     "db:migrate": "pnpm --dir apps/api db:migrate",

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.mjs --sourcemap --external:fastify --external:@fastify/* --external:drizzle-orm --external:mysql2 --external:nodemailer --external:socket.io --external:ulid --external:zod --external:dotenv",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
@@ -28,6 +29,7 @@
     "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
