@@ -17,6 +17,7 @@ const envSchema = z
     COOKIE_SECURE: boolFromEnv,
     MAIL_TRANSPORT: z.enum(['smtp', 'console']).default('console'),
     SMTP_URL: z.string().url().optional(),
+    MAIL_RELAY_SMTP_URL: z.string().url().optional(),
     MAIL_FROM: z.string().default('Wichteln <hallo@wichteln.local>'),
     OUTBOX_POLL_MS: z.coerce.number().int().min(500).default(2000),
     TRUST_PROXY: boolFromEnv,
