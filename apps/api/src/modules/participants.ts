@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { and, asc, eq, isNull, or } from 'drizzle-orm';
+import { and, asc, eq, isNull, ne, or } from 'drizzle-orm';
 import {
   addParticipantSchema,
   updateParticipantSchema,
@@ -135,21 +135,91 @@ export const participantRoutes: FastifyPluginAsync = async (app) => {
     const { group, membership } = await requireOrganizer(id, user.id);
     assertGroupOpen(group.status);
     const input = updateParticipantSchema.parse(req.body);
-    await findParticipant(id, pid);
-    await assertUniqueDisplayName(db, id, input.displayName, pid);
+    const participant = await findParticipant(id, pid);
 
-    await db
-      .update(participants)
-      .set({ displayName: input.displayName, updatedAt: new Date() })
-      .where(eq(participants.id, pid));
-    await audit({
-      groupId: id,
-      actorKind: 'USER',
-      actorParticipantId: membership.id,
-      action: 'participant.renamed',
-      targetType: 'participant',
-      targetId: pid,
+    const nameChanged =
+      input.displayName !== undefined && input.displayName !== participant.displayName;
+    const emailChanged = input.email !== undefined && input.email !== participant.email;
+
+    if (nameChanged) {
+      await assertUniqueDisplayName(db, id, input.displayName!, pid);
+    }
+
+    if (emailChanged) {
+      if (participant.userId) {
+        throw conflict('CONFLICT', 'Diese Person meldet sich mit ihrer eigenen E-Mail an.');
+      }
+      if (input.email) {
+        const existing = await db
+          .select({ id: participants.id })
+          .from(participants)
+          .where(
+            and(
+              eq(participants.groupId, id),
+              eq(participants.email, input.email),
+              ne(participants.id, pid),
+            ),
+          )
+          .limit(1);
+        if (existing[0]) throw conflict('CONFLICT', 'Diese E-Mail ist schon in der Gruppe.');
+      }
+    }
+
+    await db.transaction(async (tx) => {
+      await tx
+        .update(participants)
+        .set({
+          ...(nameChanged ? { displayName: input.displayName! } : {}),
+          ...(emailChanged ? { email: input.email ?? null } : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(participants.id, pid));
+
+      if (nameChanged) {
+        await audit(
+          {
+            groupId: id,
+            actorKind: 'USER',
+            actorParticipantId: membership.id,
+            action: 'participant.renamed',
+            targetType: 'participant',
+            targetId: pid,
+          },
+          tx,
+        );
+      }
+
+      if (emailChanged) {
+        if (participant.email) {
+          await cancelQueuedEmails(
+            { groupId: id, templates: ['GROUP_INVITE'], recipientEmail: participant.email },
+            tx,
+          );
+        }
+        await audit(
+          {
+            groupId: id,
+            actorKind: 'USER',
+            actorParticipantId: membership.id,
+            action: 'participant.email_changed',
+            targetType: 'participant',
+            targetId: pid,
+            meta: { from: participant.email, to: input.email ?? null },
+          },
+          tx,
+        );
+      }
     });
+
+    if (emailChanged && input.email) {
+      await enqueueEmail({
+        to: input.email,
+        template: 'GROUP_INVITE',
+        payload: { groupId: id, participantId: pid },
+        groupId: id,
+      });
+    }
+
     emitGroup(id, 'participants.changed', { groupId: id, count: await participantCount(id) });
 
     const row = await findParticipant(id, pid);

@@ -6,12 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Wizard } from '@/components/common/wizard';
 import { api, errorMessage } from '@/lib/api';
+import { useSession } from '@/lib/session';
 
 type PersonRow = { name: string; email: string };
 
 export function NewGroupPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const session = useSession();
+  const host = session.data;
   const [index, setIndex] = useState(0);
   const [name, setName] = useState('');
   const [budget, setBudget] = useState('');
@@ -153,6 +156,16 @@ export function NewGroupPage() {
         <h1 className="text-[30px] font-medium leading-tight tracking-tight">Wer macht mit?</h1>
 
         <div className="mt-8 space-y-4">
+          {host && (
+            <div className="flex items-baseline justify-between border-b border-white/[0.09] pb-3.5 pt-2">
+              <span className="truncate text-[1.25rem] font-[350] tracking-[-0.01em] text-[#eef1f7]">
+                {host.displayName}
+              </span>
+              <span className="shrink-0 pl-3 text-[10px] uppercase tracking-[0.18em] text-[#5b5b63]">
+                Du
+              </span>
+            </div>
+          )}
           {people.slice(0, visibleCount).map((person, rowIndex) => (
             <div
               key={rowIndex}

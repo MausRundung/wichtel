@@ -47,10 +47,14 @@ export const joinRoutes: FastifyPluginAsync = async (app) => {
     const { code } = req.params as { code: string };
     const group = await groupByJoinCode(code);
     const memberCount = await participantCount(group.id);
-    const unclaimed = await db
-      .select({ id: participants.id, displayName: participants.displayName })
+    const roster = await db
+      .select({
+        id: participants.id,
+        displayName: participants.displayName,
+        userId: participants.userId,
+      })
       .from(participants)
-      .where(and(eq(participants.groupId, group.id), isNull(participants.userId)))
+      .where(eq(participants.groupId, group.id))
       .orderBy(participants.createdAt);
     return {
       groupId: group.id,
@@ -59,7 +63,11 @@ export const joinRoutes: FastifyPluginAsync = async (app) => {
       status: group.status,
       joinEnabled: group.joinEnabled,
       full: group.maxParticipants !== null && memberCount >= group.maxParticipants,
-      unclaimed,
+      participants: roster.map((row) => ({
+        id: row.id,
+        displayName: row.displayName,
+        claimed: row.userId !== null,
+      })),
     } satisfies JoinPreview;
   });
 

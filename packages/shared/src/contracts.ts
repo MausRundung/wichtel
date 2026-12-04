@@ -89,9 +89,14 @@ export const addParticipantSchema = z.object({
   email: emailSchema.optional(),
 });
 
-export const updateParticipantSchema = z.object({
-  displayName: displayNameSchema,
-});
+export const updateParticipantSchema = z
+  .object({
+    displayName: displayNameSchema.optional(),
+    email: emailSchema.nullable().optional(),
+  })
+  .refine((value) => value.displayName !== undefined || value.email !== undefined, {
+    message: 'Keine Änderung angegeben.',
+  });
 
 export const joinSchema = z
   .object({

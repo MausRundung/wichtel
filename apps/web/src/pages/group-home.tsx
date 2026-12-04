@@ -7,6 +7,7 @@ import {
   Clock,
   DiceFive,
   DotsThree,
+  EnvelopeSimple,
   Pause,
   PencilSimple,
   Play,
@@ -107,6 +108,8 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
   const [linkDialog, setLinkDialog] = useState<{ title: string; url: string } | null>(null);
   const [renameTarget, setRenameTarget] = useState<ParticipantDto | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [emailTarget, setEmailTarget] = useState<ParticipantDto | null>(null);
+  const [emailValue, setEmailValue] = useState('');
   const [removeTarget, setRemoveTarget] = useState<ParticipantDto | null>(null);
   const [cancelArmedAt, setCancelArmedAt] = useState<number | null>(null);
   const [cancelWait, setCancelWait] = useState(0);
@@ -200,6 +203,20 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
     onSuccess: async () => {
       setRenameTarget(null);
       toast.success('Umbenannt.');
+      await queryClient.invalidateQueries();
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+
+  const updateEmail = useMutation({
+    mutationFn: ({ participantId, email }: { participantId: string; email: string | null }) =>
+      api(`/groups/${group.id}/participants/${participantId}`, {
+        method: 'PATCH',
+        body: { email },
+      }),
+    onSuccess: async (_result, variables) => {
+      setEmailTarget(null);
+      toast.success(variables.email ? 'E-Mail gespeichert.' : 'E-Mail entfernt.');
       await queryClient.invalidateQueries();
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -467,6 +484,10 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
               setRenameTarget(person);
               setRenameValue(person.displayName);
             }}
+            onEditEmail={(person) => {
+              setEmailTarget(person);
+              setEmailValue(person.email ?? '');
+            }}
             onRotate={(person) => rotate.mutate(person.id)}
             onRemove={(person) => setRemoveTarget(person)}
           />
@@ -545,6 +566,51 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
         </DialogContent>
       </Dialog>
 
+      <Dialog
+        open={Boolean(emailTarget)}
+        onOpenChange={(value) => !value && setEmailTarget(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>E-Mail</DialogTitle>
+            <DialogDescription>
+              {emailValue.trim()
+                ? 'Neue Einladung geht an diese Adresse.'
+                : 'Ohne E-Mail wird nichts verschickt.'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="edit-email">{emailTarget?.displayName}</Label>
+            <Input
+              id="edit-email"
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              value={emailValue}
+              onChange={(event) => setEmailValue(event.target.value)}
+              placeholder="name@example.com"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEmailTarget(null)}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={() =>
+                emailTarget &&
+                updateEmail.mutate({
+                  participantId: emailTarget.id,
+                  email: emailValue.trim() || null,
+                })
+              }
+              disabled={updateEmail.isPending}
+            >
+              {updateEmail.isPending ? 'Speichern …' : 'Speichern'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <ConfirmDialog
         open={Boolean(removeTarget)}
         onOpenChange={(value) => !value && setRemoveTarget(null)}
@@ -573,6 +639,7 @@ function RosterSection({
   groupOpen,
   canRotateLinks,
   onRename,
+  onEditEmail,
   onRotate,
   onRemove,
 }: {
@@ -585,6 +652,7 @@ function RosterSection({
   groupOpen: boolean;
   canRotateLinks: boolean;
   onRename: (person: ParticipantDto) => void;
+  onEditEmail: (person: ParticipantDto) => void;
   onRotate: (person: ParticipantDto) => void;
   onRemove: (person: ParticipantDto) => void;
 }) {
@@ -614,46 +682,52 @@ function RosterSection({
         <ul>
           {roster.map((person) => {
             const canRename = isOrganizer && groupOpen;
+            const canEditEmail = isOrganizer && groupOpen && !person.claimed;
             const canRotatePerson = isOrganizer && canRotateLinks && !person.claimed;
             const canRemove = isOrganizer && groupOpen && person.role !== 'ORGANIZER';
-            const hasActions = canRename || canRotatePerson || canRemove;
+            const hasActions = canRename || canEditEmail || canRotatePerson || canRemove;
 
             return (
               <li
                 key={person.id}
                 className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-3 last:border-b-0"
               >
-                <div className="flex min-w-0 items-center gap-1.5">
-                  {person.claimed ? (
-                    <CheckCircle
-                      size={14}
-                      weight="duotone"
-                      aria-label="Dabei"
-                      className={
-                        person.id === receiverId ? 'text-[#4faa34]' : 'text-[#5b5b63]'
-                      }
-                    />
-                  ) : (
-                    <Clock
-                      size={14}
-                      weight="duotone"
-                      aria-label="Offen"
-                      className={
-                        person.id === receiverId ? 'text-[#4faa34]' : 'text-[#5b5b63]'
-                      }
-                    />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    {person.claimed ? (
+                      <CheckCircle
+                        size={14}
+                        weight="duotone"
+                        aria-label="Dabei"
+                        className={
+                          person.id === receiverId ? 'text-[#4faa34]' : 'text-[#4faa34]/80'
+                        }
+                      />
+                    ) : (
+                      <Clock
+                        size={14}
+                        weight="duotone"
+                        aria-label="Offen"
+                        className={
+                          person.id === receiverId ? 'text-[#4faa34]' : 'text-[#ffc425]/80'
+                        }
+                      />
+                    )}
+                    <span
+                      className={`truncate text-[15px] ${
+                        person.id === receiverId
+                          ? 'text-[#4faa34]'
+                          : person.claimed
+                            ? 'text-[#a1a1aa]'
+                            : 'text-[#5b5b63]'
+                      }`}
+                    >
+                      {person.displayName}
+                    </span>
+                  </div>
+                  {isOrganizer && person.email && (
+                    <p className="truncate pl-[20px] text-xs text-[#5b5b63]">{person.email}</p>
                   )}
-                  <span
-                    className={`truncate text-[15px] ${
-                      person.id === receiverId
-                        ? 'text-[#4faa34]'
-                        : person.claimed
-                          ? 'text-[#a1a1aa]'
-                          : 'text-[#5b5b63]'
-                    }`}
-                  >
-                    {person.displayName}
-                  </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {person.role === 'ORGANIZER' && (
@@ -678,6 +752,12 @@ function RosterSection({
                             <PencilSimple size={16} weight="duotone" /> Umbenennen
                           </DropdownMenuItem>
                         )}
+                        {canEditEmail && (
+                          <DropdownMenuItem onSelect={() => onEditEmail(person)}>
+                            <EnvelopeSimple size={16} weight="duotone" />{' '}
+                            {person.email ? 'E-Mail ändern' : 'E-Mail hinzufügen'}
+                          </DropdownMenuItem>
+                        )}
                         {canRotatePerson && (
                           <DropdownMenuItem onSelect={() => onRotate(person)}>
                             <ArrowsClockwise size={16} weight="duotone" /> Neuer Link
@@ -685,7 +765,9 @@ function RosterSection({
                         )}
                         {canRemove && (
                           <>
-                            {(canRename || canRotatePerson) && <DropdownMenuSeparator />}
+                            {(canRename || canEditEmail || canRotatePerson) && (
+                              <DropdownMenuSeparator />
+                            )}
                             <DropdownMenuItem
                               variant="destructive"
                               onSelect={() => onRemove(person)}

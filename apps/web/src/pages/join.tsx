@@ -18,6 +18,7 @@ export function JoinPage() {
   const login = useEmailLogin();
   const [index, setIndex] = useState(0);
   const [name, setName] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [guestFlow, setGuestFlow] = useState(false);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +47,7 @@ export function JoinPage() {
     try {
       const result = await api<{ redirect: string }>(`/join/${code}`, {
         method: 'POST',
-        body: { displayName: name.trim() },
+        body: selectedId ? { participantId: selectedId } : { displayName: name.trim() },
       });
       navigate(result.redirect);
     } catch (cause) {
@@ -64,7 +65,7 @@ export function JoinPage() {
 
   async function next() {
     if (index === 0) {
-      if (!name.trim()) {
+      if (!name.trim() && !selectedId) {
         setError('Bitte deinen Namen eingeben.');
         return;
       }
@@ -144,6 +145,7 @@ export function JoinPage() {
         value={name}
         onChange={(event) => {
           setName(event.target.value);
+          setSelectedId(null);
           setError(null);
         }}
         onKeyDown={(event) => {
@@ -155,6 +157,46 @@ export function JoinPage() {
         maxLength={80}
         className="mt-8"
       />
+      {data.participants.length > 0 && (
+        <div className="mt-7">
+          <p className="mb-2 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">
+            In der Gruppe
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {data.participants.map((person) =>
+              person.claimed ? (
+                <span
+                  key={person.id}
+                  className="rounded-full border border-white/[0.06] px-3 py-1 text-sm text-[#5b5b63]"
+                >
+                  {person.displayName}
+                </span>
+              ) : (
+                <button
+                  key={person.id}
+                  type="button"
+                  aria-pressed={selectedId === person.id}
+                  onClick={() => {
+                    setSelectedId(person.id);
+                    setName(person.displayName);
+                    setError(null);
+                  }}
+                  className={`rounded-full border px-3 py-1 text-sm transition-colors ${
+                    selectedId === person.id
+                      ? 'border-[#3758ff] bg-[#3758ff]/15 text-[#dbe4ff]'
+                      : 'border-white/[0.12] text-[#a1a1aa] hover:border-white/30 hover:text-[#eef1f7]'
+                  }`}
+                >
+                  {person.displayName}
+                </button>
+              ),
+            )}
+          </div>
+          <p className="mt-2 text-xs text-[#5b5b63]">
+            Tippe deinen Namen an, wenn du schon eingetragen bist.
+          </p>
+        </div>
+      )}
       {error && <p className="mt-3 text-sm text-[#de0078]">{error}</p>}
     </div>
   );
@@ -227,7 +269,7 @@ export function JoinPage() {
   const steps = member ? [nameStep] : [nameStep, emailStep, codeStep];
   const valid =
     index === 0
-      ? Boolean(name.trim())
+      ? Boolean(name.trim() || selectedId)
       : index === 1
         ? isValidEmail(login.email)
         : login.code.length === 6;

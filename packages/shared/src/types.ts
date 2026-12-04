@@ -121,7 +121,7 @@ export type JoinPreview = {
   status: GroupStatus;
   joinEnabled: boolean;
   full: boolean;
-  unclaimed: { id: string; displayName: string }[];
+  participants: { id: string; displayName: string; claimed: boolean }[];
 };
 
 export type GuestLinkPreview = {
