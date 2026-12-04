@@ -78,17 +78,17 @@ export function SecretPage() {
 
   if (preview.isLoading || session.isLoading) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-[#080808] px-6">
-        <Skeleton className="h-32 w-full max-w-md rounded-2xl bg-[#141416]" />
+      <div className="fixed inset-0 flex items-center justify-center bg-background px-6">
+        <Skeleton className="h-32 w-full max-w-md rounded-2xl bg-secondary" />
       </div>
     );
   }
 
   if (preview.error || !preview.data) {
     return (
-      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-[#080808] px-6 text-center">
+      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-background px-6 text-center">
         <p className="text-2xl font-medium">Link ungültig.</p>
-        <p className="max-w-xs text-sm text-[#a1a1aa]">
+        <p className="max-w-xs text-sm text-muted-foreground">
           Frag die Person, die dir den Link geschickt hat, nach einem neuen.
         </p>
         <Button asChild variant="secondary">
@@ -104,18 +104,18 @@ export function SecretPage() {
 
   const confirmStep = (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">{data.groupName}</p>
+      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-faint">{data.groupName}</p>
       <h1 className="text-[34px] font-medium leading-tight tracking-tight">{data.displayName}</h1>
-      <p className="mt-3 text-sm text-[#a1a1aa]">
+      <p className="mt-3 text-sm text-muted-foreground">
         {data.claimed ? 'Dieser Platz ist schon verknüpft.' : 'Ist das dein Platz?'}
       </p>
-      {error && <p className="mt-3 text-sm text-[#de0078]">{error}</p>}
+      {error && <p className="mt-3 text-sm text-accent-pink">{error}</p>}
     </div>
   );
 
   const emailStep = (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">Dein Konto</p>
+      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-faint">Dein Konto</p>
       <h1 className="text-[30px] font-medium leading-tight tracking-tight">Deine E-Mail.</h1>
       <Input
         ref={emailRef}
@@ -135,13 +135,13 @@ export function SecretPage() {
         aria-label="Deine E-Mail"
         className="mt-8"
       />
-      {login.error && <p className="mt-3 text-sm text-[#de0078]">{login.error}</p>}
+      {login.error && <p className="mt-3 text-sm text-accent-pink">{login.error}</p>}
     </div>
   );
 
   const codeStep = (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">
+      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-faint">
         {login.email.trim()}
       </p>
       <h1 className="text-[30px] font-medium leading-tight tracking-tight">Dein Code.</h1>
@@ -160,19 +160,19 @@ export function SecretPage() {
         className="mt-8 text-center text-2xl tracking-[0.45em]"
       />
       {(login.error || error) && (
-        <p className="mt-3 text-sm text-[#de0078]">{login.error ?? error}</p>
+        <p className="mt-3 text-sm text-accent-pink">{login.error ?? error}</p>
       )}
       <div className="mt-4 flex items-center justify-between">
         <button
           type="button"
           onClick={() => void login.resend()}
           disabled={login.busy || login.cooldown > 0}
-          className="text-xs text-[#5b5b63] transition-colors hover:text-[#a1a1aa] disabled:opacity-50"
+          className="text-xs text-faint transition-colors hover:text-muted-foreground disabled:opacity-50"
         >
           {login.cooldown > 0 ? `Neu senden (${login.cooldown}s)` : 'Neu senden'}
         </button>
         {import.meta.env.DEV && login.devCode && (
-          <span className="text-xs text-[#5b5b63]">Dev {login.devCode}</span>
+          <span className="text-xs text-faint">Dev {login.devCode}</span>
         )}
       </div>
     </div>

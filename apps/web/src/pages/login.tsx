@@ -46,15 +46,15 @@ export function LoginPage() {
 
   if (session.isLoading) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-[#080808] px-6">
-        <Skeleton className="h-32 w-full max-w-md rounded-2xl bg-[#141416]" />
+      <div className="fixed inset-0 flex items-center justify-center bg-background px-6">
+        <Skeleton className="h-32 w-full max-w-md rounded-2xl bg-secondary" />
       </div>
     );
   }
 
   const emailStep = (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">Wichteln</p>
+      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-faint">Wichteln</p>
       <h1 className="text-[30px] font-medium leading-tight tracking-tight">Deine E-Mail.</h1>
       <Input
         ref={emailRef}
@@ -73,13 +73,13 @@ export function LoginPage() {
         aria-label="Deine E-Mail"
         className="mt-8"
       />
-      {login.error && <p className="mt-3 text-sm text-[#de0078]">{login.error}</p>}
+      {login.error && <p className="mt-3 text-sm text-accent-pink">{login.error}</p>}
     </div>
   );
 
   const codeStep = (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">
+      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-faint">
         {login.email.trim()}
       </p>
       <h1 className="text-[30px] font-medium leading-tight tracking-tight">Dein Code.</h1>
@@ -97,18 +97,18 @@ export function LoginPage() {
         maxLength={6}
         className="mt-8 text-center text-2xl tracking-[0.45em]"
       />
-      {login.error && <p className="mt-3 text-sm text-[#de0078]">{login.error}</p>}
+      {login.error && <p className="mt-3 text-sm text-accent-pink">{login.error}</p>}
       <div className="mt-4 flex items-center justify-between">
         <button
           type="button"
           onClick={() => void login.resend()}
           disabled={login.busy || login.cooldown > 0}
-          className="text-xs text-[#5b5b63] transition-colors hover:text-[#a1a1aa] disabled:opacity-50"
+          className="text-xs text-faint transition-colors hover:text-muted-foreground disabled:opacity-50"
         >
           {login.cooldown > 0 ? `Neu senden (${login.cooldown}s)` : 'Neu senden'}
         </button>
         {import.meta.env.DEV && login.devCode && (
-          <span className="text-xs text-[#5b5b63]">Dev {login.devCode}</span>
+          <span className="text-xs text-faint">Dev {login.devCode}</span>
         )}
       </div>
     </div>

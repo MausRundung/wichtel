@@ -1,7 +1,54 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  --background: #f5f5f2;
+  --foreground: #191919;
+  --card: #ffffff;
+  --card-foreground: #191919;
+  --popover: #ffffff;
+  --popover-foreground: #191919;
+  --primary: #191919;
+  --primary-hover: #333336;
+  --primary-foreground: #ffffff;
+  --secondary: #ececea;
+  --secondary-foreground: #55555c;
+  --muted: #eeeeeb;
+  --muted-foreground: #66666e;
+  --accent: #e8e8e4;
+  --accent-foreground: #191919;
+  --destructive: #de0078;
+  --destructive-foreground: #ffffff;
+  --border: #e0e0da;
+  --input: #ffffff;
+  --ring: #2f4ede;
+  --radius: 0.875rem;
+
+  --faint: #8b8b93;
+  --ink: #191919;
+  --overlay: rgb(22 22 24 / 0.35);
+  --caret: #191919;
+  --bead-core: #191919;
+  --bead-mid: #2f4ede;
+  --bead-glow: rgb(47 78 222 / 0.35);
+  --glow-dot: #2f4ede;
+  --glow-dot-shadow: 0 0 10px rgb(47 78 222 / 0.55);
+  --glow-dot-pink: #de0078;
+  --glow-dot-pink-shadow: 0 0 10px rgb(222 0 120 / 0.45);
+  --glow-text: rgb(25 25 25 / 0.22);
+  --glow-text-pink: rgb(222 0 120 / 0.25);
+  --glow-outline: rgb(47 78 222 / 0.45);
+
+  --accent-pink: #de0078;
+  --accent-pink-bright: #de0078;
+  --accent-blue: #2f4ede;
+  --accent-yellow: #a87900;
+  --accent-green: #3c8527;
+}
+
+.dark {
   --background: #080808;
   --foreground: #f4f4f5;
   --card: #141416;
@@ -9,6 +56,7 @@
   --popover: #141416;
   --popover-foreground: #f4f4f5;
   --primary: #141416;
+  --primary-hover: #1b1b1e;
   --primary-foreground: #f4f4f5;
   --secondary: #141416;
   --secondary-foreground: #a1a1aa;
@@ -21,9 +69,24 @@
   --border: #242427;
   --input: #141416;
   --ring: #3758ff;
-  --radius: 0.875rem;
+
+  --faint: #5b5b63;
+  --ink: #ffffff;
+  --overlay: rgb(0 0 0 / 0.7);
+  --caret: #ffffff;
+  --bead-core: #ffffff;
+  --bead-mid: #9bb8ff;
+  --bead-glow: rgb(190 215 255 / 0.72);
+  --glow-dot: #eef4ff;
+  --glow-dot-shadow: 0 0 10px rgb(160 200 255 / 0.95);
+  --glow-dot-pink: #ffd3e8;
+  --glow-dot-pink-shadow: 0 0 10px rgb(255 90 174 / 0.9);
+  --glow-text: rgb(160 200 255 / 0.4);
+  --glow-text-pink: rgb(255 90 174 / 0.45);
+  --glow-outline: rgb(160 200 255 / 0.45);
 
   --accent-pink: #de0078;
+  --accent-pink-bright: #ff5aae;
   --accent-blue: #3758ff;
   --accent-yellow: #ffc425;
   --accent-green: #4faa34;
@@ -37,6 +100,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -49,7 +113,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-faint: var(--faint);
   --color-accent-pink: var(--accent-pink);
+  --color-accent-pink-bright: var(--accent-pink-bright);
   --color-accent-blue: var(--accent-blue);
   --color-accent-yellow: var(--accent-yellow);
   --color-accent-green: var(--accent-green);
@@ -76,6 +142,9 @@
     @apply border-border outline-ring/50;
   }
   html {
+    color-scheme: light;
+  }
+  html.dark {
     color-scheme: dark;
   }
   body {

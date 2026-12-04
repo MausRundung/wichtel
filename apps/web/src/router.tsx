@@ -15,8 +15,8 @@ function page<M extends object, K extends keyof M & string>(
     <Suspense
       fallback={
         <div className="mx-auto max-w-md space-y-3 px-6 py-10" role="status" aria-label="Lädt">
-          <div className="h-4 w-24 animate-pulse rounded-md bg-[#141416]" />
-          <div className="h-40 w-full animate-pulse rounded-2xl bg-[#141416]" />
+          <div className="h-4 w-24 animate-pulse rounded-md bg-secondary" />
+          <div className="h-40 w-full animate-pulse rounded-2xl bg-secondary" />
         </div>
       }
     >

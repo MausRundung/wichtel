@@ -55,7 +55,7 @@ export function CopyButton({
   return (
     <Button type="button" size={size} variant={variant} className={className} onClick={copy}>
       {copied ? (
-        <Check size={16} weight="duotone" className="text-[#4faa34]" />
+        <Check size={16} weight="duotone" className="text-accent-green" />
       ) : (
         <Copy size={16} weight="duotone" />
       )}

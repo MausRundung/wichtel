@@ -50,9 +50,9 @@ export function AppShell() {
   if (isLoading) {
     return (
       <div className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-6 py-10">
-        <Skeleton className="h-4 w-24 bg-[#141416]" />
-        <Skeleton className="h-10 w-52 bg-[#141416]" />
-        <Skeleton className="h-40 w-full rounded-2xl bg-[#141416]" />
+        <Skeleton className="h-4 w-24 bg-secondary" />
+        <Skeleton className="h-10 w-52 bg-secondary" />
+        <Skeleton className="h-40 w-full rounded-2xl bg-secondary" />
       </div>
     );
   }

@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { EmptyState } from '@/components/common/empty-state';
+import { ThemeToggle } from '@/components/common/theme';
 import { api, errorMessage } from '@/lib/api';
 import { useGroup, useParticipants } from '@/lib/queries';
 
@@ -67,7 +68,7 @@ export function ExclusionsPage() {
   });
 
   if (group.isLoading) {
-    return <Skeleton className="h-40 w-full rounded-2xl bg-[#141416]" />;
+    return <Skeleton className="h-40 w-full rounded-2xl bg-secondary" />;
   }
   if (!group.data) return <EmptyState title="Gruppe nicht gefunden" />;
   if (!isOrganizer) return <Navigate to={`/g/${gid}`} replace />;
@@ -78,22 +79,25 @@ export function ExclusionsPage() {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <Link
-        to={`/g/${gid}`}
-        className="inline-flex items-center gap-1.5 text-xs text-[#5b5b63] transition-colors hover:text-[#a1a1aa]"
-      >
-        <ArrowLeft size={14} weight="duotone" /> Zurück
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link
+          to={`/g/${gid}`}
+          className="inline-flex items-center gap-1.5 text-xs text-faint transition-colors hover:text-muted-foreground"
+        >
+          <ArrowLeft size={14} weight="duotone" /> Zurück
+        </Link>
+        <ThemeToggle />
+      </div>
       <h1 className="mt-6 text-[30px] font-medium tracking-tight">Ausschließen</h1>
 
       {open && check && (
-        <p className={`mt-3 text-xs ${blocked ? 'text-[#ffc425]' : 'text-[#4faa34]'}`}>
+        <p className={`mt-3 text-xs ${blocked ? 'text-accent-yellow' : 'text-accent-green'}`}>
           {blocked ?? 'Auslosung möglich.'}
         </p>
       )}
 
       {open && (
-        <section className="mt-10 border-t border-white/[0.06] pt-6">
+        <section className="mt-10 border-t border-border pt-6">
           <div className="space-y-3">
             <Select value={giver || undefined} onValueChange={setGiver}>
               <SelectTrigger className="w-full">
@@ -120,7 +124,7 @@ export function ExclusionsPage() {
               </SelectContent>
             </Select>
             <div className="flex items-center justify-between gap-3 py-1">
-              <span className="text-xs text-[#a1a1aa]">Auch andersherum</span>
+              <span className="text-xs text-muted-foreground">Auch andersherum</span>
               <Switch checked={mutual} onCheckedChange={setMutual} aria-label="Beidseitig" />
             </div>
             <Button
@@ -134,7 +138,7 @@ export function ExclusionsPage() {
                 add.mutate();
               }}
             >
-              <Plus size={18} weight="duotone" className="text-[#de0078]" />
+              <Plus size={18} weight="duotone" className="text-accent-pink" />
               Hinzufügen
             </Button>
           </div>
@@ -142,15 +146,15 @@ export function ExclusionsPage() {
       )}
 
       {exclusions.data && exclusions.data.length > 0 ? (
-        <div className="mt-10 border-t border-white/[0.06]">
+        <div className="mt-10 border-t border-border">
           {exclusions.data.map((exclusion) => (
             <div
               key={exclusion.id}
-              className="flex items-center gap-3 border-b border-white/[0.06] py-3.5"
+              className="flex items-center gap-3 border-b border-border py-3.5"
             >
-              <span className="min-w-0 flex-1 truncate text-sm text-[#a1a1aa]">
+              <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
                 {exclusion.giver.displayName}
-                <ArrowRight className="mx-1.5 inline size-3.5 text-[#5b5b63]" weight="duotone" />
+                <ArrowRight className="mx-1.5 inline size-3.5 text-faint" weight="duotone" />
                 {exclusion.receiver.displayName}
               </span>
               {open && (
@@ -160,7 +164,7 @@ export function ExclusionsPage() {
                   title="Entfernen"
                   onClick={() => remove.mutate(exclusion.id)}
                 >
-                  <X size={16} weight="duotone" className="text-[#5b5b63]" />
+                  <X size={16} weight="duotone" className="text-faint" />
                 </Button>
               )}
             </div>

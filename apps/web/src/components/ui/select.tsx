@@ -15,7 +15,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     data-slot="select-trigger"
     className={cn(
-      "flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-xl border border-white/[0.06] bg-[#141416] px-4 text-sm text-[#a1a1aa] outline-none transition-[border-color,box-shadow] data-[placeholder]:text-[#5b5b63] focus-visible:border-[#3758ff]/60 focus-visible:ring-2 focus-visible:ring-[#3758ff]/20 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-4 text-sm text-muted-foreground outline-none transition-[border-color,box-shadow] data-[placeholder]:text-faint focus-visible:border-accent-blue/60 focus-visible:ring-2 focus-visible:ring-accent-blue/20 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0",
       size === 'sm' ? 'h-9' : 'h-12',
       className,
     )}
@@ -66,7 +66,7 @@ const SelectContent = React.forwardRef<
       ref={ref}
       data-slot="select-content"
       className={cn(
-        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-xl border border-white/[0.08] bg-[#141416] text-[#f4f4f5] shadow-2xl',
+        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl',
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
         position === 'popper' &&
           'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
@@ -97,7 +97,7 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn('px-3 py-1.5 text-xs font-medium text-[#5b5b63]', className)}
+    className={cn('px-3 py-1.5 text-xs font-medium text-faint', className)}
     {...props}
   />
 ));
@@ -111,14 +111,14 @@ const SelectItem = React.forwardRef<
     ref={ref}
     data-slot="select-item"
     className={cn(
-      'relative flex w-full cursor-default select-none items-center gap-2 rounded-lg py-2.5 pl-3 pr-8 text-sm text-[#a1a1aa] outline-none focus:bg-[#1b1b1e] focus:text-[#f4f4f5] data-[disabled]:pointer-events-none data-[disabled]:opacity-40',
+      'relative flex w-full cursor-default select-none items-center gap-2 rounded-lg py-2.5 pl-3 pr-8 text-sm text-muted-foreground outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40',
       className,
     )}
     {...props}
   >
     <span className="absolute right-2 flex size-4 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check size={16} weight="duotone" className="text-[#3758ff]" />
+        <Check size={16} weight="duotone" className="text-accent-blue" />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -132,7 +132,7 @@ const SelectSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
-    className={cn('-mx-1.5 my-1.5 h-px bg-white/[0.06]', className)}
+    className={cn('-mx-1.5 my-1.5 h-px bg-border', className)}
     {...props}
   />
 ));

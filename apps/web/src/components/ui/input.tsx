@@ -104,9 +104,9 @@ const Input = React.forwardRef<
           data-slot="input"
           value={value}
           className={cn(
-            'w-full border-0 bg-transparent px-0 pb-3.5 pt-2 text-[1.25rem] font-[350] tracking-[-0.01em] text-[#eef1f7] caret-[#ffffff] outline-none transition-colors placeholder:text-[#8c96af]/32 focus:placeholder:text-[#8c96af]/16 disabled:pointer-events-none disabled:cursor-not-allowed',
+            'w-full border-0 bg-transparent px-0 pb-3.5 pt-2 text-[1.25rem] font-[350] tracking-[-0.01em] text-foreground caret-[var(--caret)] outline-none transition-colors placeholder:text-muted-foreground/60 focus:placeholder:text-muted-foreground/35 disabled:pointer-events-none disabled:cursor-not-allowed',
             subdued &&
-              'placeholder:text-[#8c96af]/16 focus:placeholder:text-[#8c96af]/10',
+              'placeholder:text-muted-foreground/35 focus:placeholder:text-muted-foreground/20',
             className,
           )}
           {...props}
@@ -114,7 +114,7 @@ const Input = React.forwardRef<
         <div
           className={cn(
             'relative h-px w-full',
-            subdued ? 'bg-white/[0.05]' : 'bg-white/[0.09]',
+            subdued ? 'bg-border/60' : 'bg-border',
           )}
           aria-hidden="true"
         >
@@ -122,8 +122,8 @@ const Input = React.forwardRef<
             className="pointer-events-none absolute left-[var(--mx,0px)] top-1/2 h-[3px] w-[var(--bead-w,44px)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 group-focus-within/mercury:opacity-100"
             style={{
               background:
-                'radial-gradient(ellipse at center, #ffffff 0%, #9bb8ff 45%, transparent 76%)',
-              boxShadow: '0 0 14px rgba(190, 215, 255, 0.72)',
+                'radial-gradient(ellipse at center, var(--bead-core) 0%, var(--bead-mid) 45%, transparent 76%)',
+              boxShadow: '0 0 14px var(--bead-glow)',
               transition:
                 'left 0.14s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease',
             }}

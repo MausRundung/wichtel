@@ -98,17 +98,17 @@ export function JoinPage() {
 
   if (preview.isLoading || session.isLoading) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-[#080808] px-6">
-        <Skeleton className="h-32 w-full max-w-md rounded-2xl bg-[#141416]" />
+      <div className="fixed inset-0 flex items-center justify-center bg-background px-6">
+        <Skeleton className="h-32 w-full max-w-md rounded-2xl bg-secondary" />
       </div>
     );
   }
 
   if (preview.error || !preview.data) {
     return (
-      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-[#080808] px-6 text-center">
+      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-background px-6 text-center">
         <p className="text-2xl font-medium">Einladung ungültig.</p>
-        <p className="max-w-xs text-sm text-[#a1a1aa]">Dieser Link ist nicht mehr aktiv.</p>
+        <p className="max-w-xs text-sm text-muted-foreground">Dieser Link ist nicht mehr aktiv.</p>
         <Button asChild variant="secondary">
           <Link to="/">
             <ArrowLeft size={16} weight="duotone" /> Start
@@ -122,9 +122,9 @@ export function JoinPage() {
   const locked = data.status !== 'OPEN' || !data.joinEnabled;
   if (locked || data.full) {
     return (
-      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-[#080808] px-6 text-center">
+      <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-background px-6 text-center">
         <p className="text-2xl font-medium">{data.groupName}</p>
-        <p className="max-w-xs text-sm text-[#a1a1aa]">
+        <p className="max-w-xs text-sm text-muted-foreground">
           {locked ? 'Beitreten ist gerade nicht möglich.' : 'Die Gruppe ist voll.'}
         </p>
         <Button asChild variant="secondary">
@@ -138,7 +138,7 @@ export function JoinPage() {
 
   const nameStep = (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">{data.groupName}</p>
+      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-faint">{data.groupName}</p>
       <h1 className="text-[30px] font-medium leading-tight tracking-tight">Wie heißt du?</h1>
       <Input
         ref={nameRef}
@@ -159,7 +159,7 @@ export function JoinPage() {
       />
       {data.participants.length > 0 && (
         <div className="mt-7">
-          <p className="mb-2 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">
+          <p className="mb-2 text-xs uppercase tracking-[0.22em] text-faint">
             In der Gruppe
           </p>
           <div className="flex flex-wrap gap-2">
@@ -167,7 +167,7 @@ export function JoinPage() {
               person.claimed ? (
                 <span
                   key={person.id}
-                  className="rounded-full border border-white/[0.06] px-3 py-1 text-sm text-[#5b5b63]"
+                  className="rounded-full border border-border px-3 py-1 text-sm text-faint"
                 >
                   {person.displayName}
                 </span>
@@ -183,8 +183,8 @@ export function JoinPage() {
                   }}
                   className={`rounded-full border px-3 py-1 text-sm transition-colors ${
                     selectedId === person.id
-                      ? 'border-[#3758ff] bg-[#3758ff]/15 text-[#dbe4ff]'
-                      : 'border-white/[0.12] text-[#a1a1aa] hover:border-white/30 hover:text-[#eef1f7]'
+                      ? 'border-accent-blue bg-accent-blue/15 text-foreground'
+                      : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
                   }`}
                 >
                   {person.displayName}
@@ -192,18 +192,18 @@ export function JoinPage() {
               ),
             )}
           </div>
-          <p className="mt-2 text-xs text-[#5b5b63]">
+          <p className="mt-2 text-xs text-faint">
             Tippe deinen Namen an, wenn du schon eingetragen bist.
           </p>
         </div>
       )}
-      {error && <p className="mt-3 text-sm text-[#de0078]">{error}</p>}
+      {error && <p className="mt-3 text-sm text-accent-pink">{error}</p>}
     </div>
   );
 
   const emailStep = (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">Dein Konto</p>
+      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-faint">Dein Konto</p>
       <h1 className="text-[30px] font-medium leading-tight tracking-tight">Deine E-Mail.</h1>
       <Input
         ref={emailRef}
@@ -223,13 +223,13 @@ export function JoinPage() {
         aria-label="Deine E-Mail"
         className="mt-8"
       />
-      {login.error && <p className="mt-3 text-sm text-[#de0078]">{login.error}</p>}
+      {login.error && <p className="mt-3 text-sm text-accent-pink">{login.error}</p>}
     </div>
   );
 
   const codeStep = (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">
+      <p className="mb-4 text-xs uppercase tracking-[0.22em] text-faint">
         {login.email.trim()}
       </p>
       <h1 className="text-[30px] font-medium leading-tight tracking-tight">Dein Code.</h1>
@@ -248,19 +248,19 @@ export function JoinPage() {
         className="mt-8 text-center text-2xl tracking-[0.45em]"
       />
       {(login.error || error) && (
-        <p className="mt-3 text-sm text-[#de0078]">{login.error ?? error}</p>
+        <p className="mt-3 text-sm text-accent-pink">{login.error ?? error}</p>
       )}
       <div className="mt-4 flex items-center justify-between">
         <button
           type="button"
           onClick={() => void login.resend()}
           disabled={login.busy || login.cooldown > 0}
-          className="text-xs text-[#5b5b63] transition-colors hover:text-[#a1a1aa] disabled:opacity-50"
+          className="text-xs text-faint transition-colors hover:text-muted-foreground disabled:opacity-50"
         >
           {login.cooldown > 0 ? `Neu senden (${login.cooldown}s)` : 'Neu senden'}
         </button>
         {import.meta.env.DEV && login.devCode && (
-          <span className="text-xs text-[#5b5b63]">Dev {login.devCode}</span>
+          <span className="text-xs text-faint">Dev {login.devCode}</span>
         )}
       </div>
     </div>

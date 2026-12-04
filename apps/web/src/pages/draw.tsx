@@ -24,6 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { EmptyState } from '@/components/common/empty-state';
+import { ThemeToggle } from '@/components/common/theme';
 import { api, errorMessage } from '@/lib/api';
 import { useGroup } from '@/lib/queries';
 
@@ -79,7 +80,7 @@ export function DrawPage() {
   });
 
   if (group.isLoading) {
-    return <Skeleton className="h-40 w-full rounded-2xl bg-[#141416]" />;
+    return <Skeleton className="h-40 w-full rounded-2xl bg-secondary" />;
   }
   if (!group.data) return <EmptyState title="Gruppe nicht gefunden" />;
   if (!isOrganizer) return <Navigate to={`/g/${gid}`} replace />;
@@ -97,19 +98,22 @@ export function DrawPage() {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <Link
-        to={`/g/${gid}`}
-        className="inline-flex items-center gap-1.5 text-xs text-[#5b5b63] transition-colors hover:text-[#a1a1aa]"
-      >
-        <ArrowLeft size={14} weight="duotone" /> Zurück
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link
+          to={`/g/${gid}`}
+          className="inline-flex items-center gap-1.5 text-xs text-faint transition-colors hover:text-muted-foreground"
+        >
+          <ArrowLeft size={14} weight="duotone" /> Zurück
+        </Link>
+        <ThemeToggle />
+      </div>
       <h1 className="mt-6 text-[30px] font-medium tracking-tight">Auslosung</h1>
 
       {status === 'OPEN' && (
-        <section className="mt-10 border-t border-white/[0.06] pt-6">
-          <p className={`text-sm ${check?.ok ? 'text-[#4faa34]' : 'text-[#ffc425]'}`}>{hint}</p>
+        <section className="mt-10 border-t border-border pt-6">
+          <p className={`text-sm ${check?.ok ? 'text-accent-green' : 'text-accent-yellow'}`}>{hint}</p>
           {check?.warnings.map((warning) => (
-            <p key={warning.code} className="mt-2 text-xs text-[#5b5b63]">
+            <p key={warning.code} className="mt-2 text-xs text-faint">
               {warning.message}
             </p>
           ))}
@@ -118,15 +122,15 @@ export function DrawPage() {
             disabled={!check?.ok || run.isPending}
             onClick={() => setConfirmOpen(true)}
           >
-            <DiceFive size={20} weight="duotone" className="text-[#4faa34]" />
+            <DiceFive size={20} weight="duotone" className="text-accent-green" />
             Auslosen
           </Button>
         </section>
       )}
 
       {status === 'DRAWN' && (
-        <section className="mt-10 border-t border-white/[0.06] pt-6">
-          <p className="text-sm text-[#5b5b63]">Alle Zuweisungen sind raus.</p>
+        <section className="mt-10 border-t border-border pt-6">
+          <p className="text-sm text-faint">Alle Zuweisungen sind raus.</p>
           <Button variant="secondary" className="mt-6 w-full" onClick={() => setResetOpen(true)}>
             Neu losen
           </Button>
@@ -134,7 +138,7 @@ export function DrawPage() {
       )}
 
       {status !== 'OPEN' && status !== 'DRAWN' && (
-        <p className="mt-10 text-sm text-[#5b5b63]">In diesem Status gibt es nichts zu losen.</p>
+        <p className="mt-10 text-sm text-faint">In diesem Status gibt es nichts zu losen.</p>
       )}
 
       <ConfirmDialog
@@ -166,7 +170,7 @@ export function DrawPage() {
             </div>
             {revealed > 0 && (
               <div className="flex items-center justify-between gap-3">
-                <Label htmlFor="reset-force" className="font-normal text-[#a1a1aa]">
+                <Label htmlFor="reset-force" className="font-normal text-muted-foreground">
                   Trotzdem zurücksetzen.
                 </Label>
                 <Switch id="reset-force" checked={force} onCheckedChange={setForce} />

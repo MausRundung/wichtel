@@ -4,21 +4,21 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border text-sm font-medium outline-none transition-all disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus-visible:ring-2 focus-visible:ring-[#3758ff]/40",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border text-sm font-medium outline-none transition-all disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus-visible:ring-2 focus-visible:ring-accent-blue/40",
   {
     variants: {
       variant: {
         default:
-          'border-white/[0.06] bg-[#141416] text-[#f4f4f5] hover:bg-[#1b1b1e] active:scale-[0.99]',
+          'border-border bg-primary text-primary-foreground hover:bg-primary-hover active:scale-[0.99]',
         destructive:
-          'border-[#de0078]/25 bg-[#141416] text-[#de0078] hover:bg-[#de0078]/10',
+          'border-destructive/25 bg-card text-destructive hover:bg-destructive/10',
         outline:
-          'border-white/[0.08] bg-transparent text-[#f4f4f5] hover:bg-[#141416]',
+          'border-border bg-transparent text-foreground hover:bg-card',
         secondary:
-          'border-white/[0.06] bg-[#141416] text-[#a1a1aa] hover:bg-[#1b1b1e] hover:text-[#f4f4f5]',
+          'border-border bg-card text-muted-foreground hover:bg-accent hover:text-foreground',
         ghost:
-          'border-transparent bg-transparent text-[#a1a1aa] hover:bg-[#141416] hover:text-[#f4f4f5]',
-        link: 'border-transparent bg-transparent text-[#3758ff] underline-offset-4 hover:underline',
+          'border-transparent bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+        link: 'border-transparent bg-transparent text-accent-blue underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-12 px-5',
@@ -51,8 +51,8 @@ function ConstellationContent({
 
   const glow =
     tone === 'destructive'
-      ? { color: '#ffd3e8', shadow: '0 0 10px rgba(255, 90, 174, 0.9)' }
-      : { color: '#eef4ff', shadow: '0 0 10px rgba(160, 200, 255, 0.95)' };
+      ? { color: 'var(--glow-dot-pink)', shadow: 'var(--glow-dot-pink-shadow)' }
+      : { color: 'var(--glow-dot)', shadow: 'var(--glow-dot-shadow)' };
 
   function paint(dot: HTMLSpanElement | null, on: boolean) {
     if (!dot) return;
@@ -118,12 +118,12 @@ function ConstellationContent({
           'inline-flex items-center gap-2 font-normal tracking-[0.08em] transition-[color,text-shadow] duration-300',
           size === 'sm' ? 'text-[13px]' : 'text-[1.05rem]',
           tone === 'destructive'
-            ? 'text-[#de0078] group-hover/constellation:text-[#ff5aae] group-hover/constellation:[text-shadow:0_0_18px_rgba(255,90,174,0.45)]'
-            : 'text-[#9ba5ba] group-hover/constellation:text-white group-hover/constellation:[text-shadow:0_0_18px_rgba(160,200,255,0.4)]',
+            ? 'text-accent-pink group-hover/constellation:text-accent-pink-bright group-hover/constellation:[text-shadow:0_0_18px_var(--glow-text-pink)]'
+            : 'text-foreground/80 group-hover/constellation:text-foreground group-hover/constellation:[text-shadow:0_0_18px_var(--glow-text)]',
           ignited &&
             (tone === 'destructive'
-              ? 'text-[#ff5aae] [text-shadow:0_0_18px_rgba(255,90,174,0.45)]'
-              : 'text-white [text-shadow:0_0_18px_rgba(160,200,255,0.4)]'),
+              ? 'text-accent-pink-bright [text-shadow:0_0_18px_var(--glow-text-pink)]'
+              : 'text-foreground [text-shadow:0_0_18px_var(--glow-text)]'),
         )}
       >
         {children}
@@ -141,7 +141,7 @@ function ConstellationContent({
             }}
             className={cn(
               'size-[3px] rounded-full transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
-              tone === 'destructive' ? 'bg-[#de0078]/20' : 'bg-white/[0.14]',
+              tone === 'destructive' ? 'bg-accent-pink/20' : 'bg-foreground/15',
             )}
           />
         ))}
@@ -151,7 +151,7 @@ function ConstellationContent({
 }
 
 const constellationClass =
-  'h-auto flex-col gap-0 rounded-xl border-0 bg-transparent p-0 hover:bg-transparent focus-visible:outline focus-visible:outline-1 focus-visible:outline-dashed focus-visible:outline-[rgba(160,200,255,0.45)] focus-visible:outline-offset-[10px] focus-visible:ring-0';
+  'h-auto flex-col gap-0 rounded-xl border-0 bg-transparent p-0 hover:bg-transparent focus-visible:outline focus-visible:outline-1 focus-visible:outline-dashed focus-visible:outline-[var(--glow-outline)] focus-visible:outline-offset-[10px] focus-visible:ring-0';
 
 function Button({
   className,

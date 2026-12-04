@@ -15,7 +15,7 @@ const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 min-w-[10rem] overflow-hidden rounded-xl border border-white/[0.08] bg-[#141416] p-1.5 text-[#f4f4f5] shadow-2xl',
+        'z-50 min-w-[10rem] overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-2xl',
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
         className,
       )}
@@ -35,8 +35,8 @@ const DropdownMenuItem = React.forwardRef<
     ref={ref}
     data-variant={variant}
     className={cn(
-      'relative flex cursor-default select-none items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-[#a1a1aa] outline-none transition-colors focus:bg-[#1b1b1e] focus:text-[#f4f4f5] data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:shrink-0',
-      variant === 'destructive' && 'text-[#de0078] focus:bg-[#de0078]/10 focus:text-[#de0078]',
+      'relative flex cursor-default select-none items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted-foreground outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:shrink-0',
+      variant === 'destructive' && 'text-destructive focus:bg-destructive/10 focus:text-destructive',
       className,
     )}
     {...props}
@@ -50,7 +50,7 @@ const DropdownMenuSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Separator
     ref={ref}
-    className={cn('-mx-1.5 my-1.5 h-px bg-white/[0.06]', className)}
+    className={cn('-mx-1.5 my-1.5 h-px bg-border', className)}
     {...props}
   />
 ));

@@ -73,7 +73,7 @@ export function WishlistEditor({
         ))}
       </div>
       <div className="mt-2 flex items-center justify-between text-xs">
-        <span className={status === 'error' ? 'text-[#de0078]' : 'text-[#4faa34]'}>
+        <span className={status === 'error' ? 'text-accent-pink' : 'text-accent-green'}>
           {status === 'saving'
             ? 'Speichert …'
             : status === 'saved'

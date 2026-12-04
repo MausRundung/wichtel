@@ -4,10 +4,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { SignOut } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import type { GroupCard } from '@wichteln/shared';
-import logoUrl from '@/assets/wichteln-logo.svg';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Logo } from '@/components/common/logo';
 import { GroupStatusBadge } from '@/components/common/status-badge';
+import { ThemeToggle } from '@/components/common/theme';
 import { api } from '@/lib/api';
 import { formatDate, formatMoney, plural } from '@/lib/format';
 import { useGroups } from '@/lib/queries';
@@ -38,14 +39,14 @@ function GroupRow({ group }: { group: GroupCard }) {
   return (
     <Link
       to={`/g/${group.id}`}
-      className="flex items-center gap-3 border-b border-white/[0.05] py-4 last:border-b-0"
+      className="flex items-center gap-3 border-b border-border/70 py-4 last:border-b-0"
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[15px] font-medium text-[#f4f4f5]">{group.name}</span>
+          <span className="truncate text-[15px] font-medium text-foreground">{group.name}</span>
           <GroupStatusBadge status={group.status} />
         </div>
-        <p className="mt-1 truncate text-xs text-[#5b5b63]">{meta}</p>
+        <p className="mt-1 truncate text-xs text-faint">{meta}</p>
       </div>
     </Link>
   );
@@ -88,16 +89,19 @@ export function LandingPage() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 py-10">
       <header className="flex items-center justify-between">
-        <img src={logoUrl} alt="Wichteln" className="size-[22px]" />
-        {user && (
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="flex items-center gap-1.5 text-xs text-[#5b5b63] transition-colors hover:text-[#a1a1aa]"
-          >
-            <SignOut size={14} weight="duotone" /> Abmelden
-          </button>
-        )}
+        <Logo className="size-[22px]" />
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          {user && (
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="flex items-center gap-1.5 text-xs text-faint transition-colors hover:text-muted-foreground"
+            >
+              <SignOut size={14} weight="duotone" /> Abmelden
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="mt-20">
@@ -120,7 +124,7 @@ export function LandingPage() {
 
       {user && groups.data && groups.data.length > 0 && (
         <div className="mt-16">
-          <p className="mb-2 text-xs uppercase tracking-[0.2em] text-[#5b5b63]">Deine Gruppen</p>
+          <p className="mb-2 text-xs uppercase tracking-[0.2em] text-faint">Deine Gruppen</p>
           {groups.data.map((group) => (
             <GroupRow key={group.id} group={group} />
           ))}
@@ -128,9 +132,9 @@ export function LandingPage() {
       )}
 
       {!user && (
-        <p className="mt-10 text-xs text-[#5b5b63]">
+        <p className="mt-10 text-xs text-faint">
           Schon dabei?{' '}
-          <Link to="/login?next=/" className="text-[#3758ff] hover:underline">
+          <Link to="/login?next=/" className="text-accent-blue hover:underline">
             Anmelden
           </Link>
         </p>

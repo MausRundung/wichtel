@@ -48,6 +48,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { CopyButton } from '@/components/common/copy-button';
 import { EmptyState } from '@/components/common/empty-state';
 import { MatchCard } from '@/components/common/match-card';
+import { ThemeToggle } from '@/components/common/theme';
 import { WishlistEditor } from '@/components/common/wishlist-editor';
 import { api, errorMessage } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
@@ -62,9 +63,9 @@ export function GroupHomePage() {
   if (group.isLoading) {
     return (
       <div className="mx-auto w-full max-w-md space-y-4">
-        <Skeleton className="h-4 w-24 bg-[#141416]" />
-        <Skeleton className="h-10 w-56 bg-[#141416]" />
-        <Skeleton className="h-40 w-full rounded-2xl bg-[#141416]" />
+        <Skeleton className="h-4 w-24 bg-secondary" />
+        <Skeleton className="h-10 w-56 bg-secondary" />
+        <Skeleton className="h-40 w-full rounded-2xl bg-secondary" />
       </div>
     );
   }
@@ -321,7 +322,7 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
         )}
         {newLink && (
           <div className="space-y-2 animate-in fade-in-0 duration-200 motion-reduce:animate-none">
-            <p className="text-xs text-[#5b5b63]">Link für {newLink.name}</p>
+            <p className="text-xs text-faint">Link für {newLink.name}</p>
             <Input
               readOnly
               value={newLink.url}
@@ -343,11 +344,13 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="min-w-0 max-w-[70%] truncate text-xs font-medium uppercase tracking-[0.22em] text-[#5b5b63] transition-colors hover:text-[#a1a1aa]"
+            className="min-w-0 max-w-[70%] truncate text-xs font-medium uppercase tracking-[0.22em] text-faint transition-colors hover:text-muted-foreground"
           >
             {group.name}
           </Link>
-          {isOrganizer && ['OPEN', 'DRAWN'].includes(group.status) && (
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            {isOrganizer && ['OPEN', 'DRAWN'].includes(group.status) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Menü">
@@ -359,7 +362,7 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
                   <>
                     <DropdownMenuItem asChild>
                       <Link to={`/g/${group.id}/draw`}>
-                        <DiceFive size={18} weight="duotone" className="text-[#4faa34]" />
+                        <DiceFive size={18} weight="duotone" className="text-accent-green" />
                         Auslosung
                       </Link>
                     </DropdownMenuItem>
@@ -370,9 +373,9 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
                   <>
                     <DropdownMenuItem onSelect={() => toggleJoin.mutate(!joinLink.enabled)}>
                       {joinLink.enabled ? (
-                        <Pause size={18} weight="duotone" className="text-[#ffc425]" />
+                        <Pause size={18} weight="duotone" className="text-accent-yellow" />
                       ) : (
-                        <Play size={18} weight="duotone" className="text-[#4faa34]" />
+                        <Play size={18} weight="duotone" className="text-accent-green" />
                       )}
                       {joinLink.enabled ? 'Einladung pausieren' : 'Einladung aktivieren'}
                     </DropdownMenuItem>
@@ -380,7 +383,7 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
                       <ArrowsClockwise
                         size={18}
                         weight="duotone"
-                        className="text-[#de0078]"
+                        className="text-accent-pink"
                       />
                       Neuer Code
                     </DropdownMenuItem>
@@ -404,7 +407,8 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
+            )}
+          </div>
         </div>
 
         {showInvite && joinLink && (
@@ -415,23 +419,23 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
                 label={joinLink.code}
                 variant="ghost"
                 size="sm"
-                className="font-mono tracking-[0.25em] text-[#3758ff]"
+                className="font-mono tracking-[0.25em] text-accent-blue"
               />
               <CopyButton
                 value={joinLink.url}
                 label="Link"
                 variant="ghost"
                 size="sm"
-                className="text-[#5b5b63]"
+                className="text-faint"
               />
             </div>
-            {!joinLink.enabled && <span className="text-xs text-[#ffc425]">Pausiert</span>}
+            {!joinLink.enabled && <span className="text-xs text-accent-yellow">Pausiert</span>}
           </div>
         )}
       </header>
 
       {group.status === 'CANCELLED' ? (
-        <p className="mt-16 text-sm text-[#5b5b63]">Diese Gruppe wurde abgebrochen.</p>
+        <p className="mt-16 text-sm text-faint">Diese Gruppe wurde abgebrochen.</p>
       ) : (
         <>
           {(group.status === 'DRAWN' || group.status === 'ARCHIVED') && (
@@ -440,7 +444,7 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
 
           {group.status === 'DRAWN' && (
             <section className="mt-12">
-              <p className="mb-3 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">
+              <p className="mb-3 text-xs uppercase tracking-[0.22em] text-faint">
                 Deine Wünsche
               </p>
               <WishlistEditor
@@ -454,19 +458,19 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
 
           {group.status === 'ARCHIVED' && (
             <section className="mt-12">
-              <p className="mb-3 text-xs uppercase tracking-[0.22em] text-[#5b5b63]">
+              <p className="mb-3 text-xs uppercase tracking-[0.22em] text-faint">
                 Deine Wünsche
               </p>
               {group.me.wishlist.items.length > 0 ? (
                 <ol className="space-y-2">
                   {group.me.wishlist.items.map((item, index) => (
-                    <li key={`${item}-${index}`} className="text-sm text-[#a1a1aa]">
+                    <li key={`${item}-${index}`} className="text-sm text-muted-foreground">
                       {item}
                     </li>
                   ))}
                 </ol>
               ) : (
-                <p className="text-sm text-[#5b5b63]">Keine Wünsche.</p>
+                <p className="text-sm text-faint">Keine Wünsche.</p>
               )}
             </section>
           )}
@@ -494,7 +498,7 @@ function GroupHomeBody({ group }: { group: GroupDetail }) {
 
           {group.status === 'OPEN' && isOrganizer && <DrawAction group={group} />}
           {group.status === 'OPEN' && !isOrganizer && (
-            <p className="mt-10 text-sm text-[#5b5b63]">
+            <p className="mt-10 text-sm text-faint">
               Warte auf die Losung, wenn alle da sind.
             </p>
           )}
@@ -659,13 +663,13 @@ function RosterSection({
   return (
     <section className="mt-12">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-xs uppercase tracking-[0.22em] text-[#5b5b63]">Leute</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-faint">Leute</p>
         {onAdd && (
           <button
             type="button"
             onClick={onAdd}
             aria-label={adding ? 'Abbrechen' : 'Person hinzufügen'}
-            className="-mr-2 inline-flex size-8 items-center justify-center rounded-lg text-[#5b5b63] transition-colors hover:bg-[#141416] hover:text-[#a1a1aa]"
+            className="-mr-2 inline-flex size-8 items-center justify-center rounded-lg text-faint transition-colors hover:bg-accent hover:text-muted-foreground"
           >
             {adding ? (
               <X size={16} weight="duotone" />
@@ -677,7 +681,7 @@ function RosterSection({
       </div>
       {addContent}
       {roster.length === 0 ? (
-        <p className="text-sm text-[#5b5b63]">Noch niemand dabei.</p>
+        <p className="text-sm text-faint">Noch niemand dabei.</p>
       ) : (
         <ul>
           {roster.map((person) => {
@@ -690,7 +694,7 @@ function RosterSection({
             return (
               <li
                 key={person.id}
-                className="flex items-center justify-between gap-3 border-b border-white/[0.04] py-3 last:border-b-0"
+                className="flex items-center justify-between gap-3 border-b border-border/60 py-3 last:border-b-0"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
@@ -700,7 +704,7 @@ function RosterSection({
                         weight="duotone"
                         aria-label="Dabei"
                         className={
-                          person.id === receiverId ? 'text-[#4faa34]' : 'text-[#4faa34]/80'
+                          person.id === receiverId ? 'text-accent-green' : 'text-accent-green/80'
                         }
                       />
                     ) : (
@@ -709,29 +713,29 @@ function RosterSection({
                         weight="duotone"
                         aria-label="Offen"
                         className={
-                          person.id === receiverId ? 'text-[#4faa34]' : 'text-[#ffc425]/80'
+                          person.id === receiverId ? 'text-accent-green' : 'text-accent-yellow/80'
                         }
                       />
                     )}
                     <span
                       className={`truncate text-[15px] ${
                         person.id === receiverId
-                          ? 'text-[#4faa34]'
+                          ? 'text-accent-green'
                           : person.claimed
-                            ? 'text-[#a1a1aa]'
-                            : 'text-[#5b5b63]'
+                            ? 'text-muted-foreground'
+                            : 'text-faint'
                       }`}
                     >
                       {person.displayName}
                     </span>
                   </div>
                   {isOrganizer && person.email && (
-                    <p className="truncate pl-[20px] text-xs text-[#5b5b63]">{person.email}</p>
+                    <p className="truncate pl-[20px] text-xs text-faint">{person.email}</p>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {person.role === 'ORGANIZER' && (
-                    <span className="text-[10px] uppercase tracking-[0.18em] text-[#5b5b63]">
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-faint">
                       Host
                     </span>
                   )}
@@ -741,7 +745,7 @@ function RosterSection({
                         <button
                           type="button"
                           aria-label="Aktionen"
-                          className="-mr-1 inline-flex size-7 items-center justify-center rounded-lg text-[#5b5b63] transition-colors hover:bg-[#141416] hover:text-[#a1a1aa]"
+                          className="-mr-1 inline-flex size-7 items-center justify-center rounded-lg text-faint transition-colors hover:bg-accent hover:text-muted-foreground"
                         >
                           <DotsThree size={18} weight="duotone" />
                         </button>
@@ -815,7 +819,7 @@ function DrawAction({ group }: { group: GroupDetail }) {
   return (
     <div className="mt-10">
       <Button className="w-full" size="lg" onClick={() => setConfirmOpen(true)}>
-        <DiceFive size={20} weight="duotone" className="text-[#4faa34]" />
+        <DiceFive size={20} weight="duotone" className="text-accent-green" />
         Auslosen
       </Button>
       <ConfirmDialog
@@ -865,7 +869,7 @@ function AssignmentSection({ group }: { group: GroupDetail }) {
   }, [group.status, state, mutateReveal]);
 
   if (assignment.isLoading) {
-    return <Skeleton className="mt-12 h-36 w-full rounded-2xl bg-[#141416]" />;
+    return <Skeleton className="mt-12 h-36 w-full rounded-2xl bg-secondary" />;
   }
 
   if (assignment.data?.state === 'REVEALED') {
@@ -897,11 +901,11 @@ function AssignmentSection({ group }: { group: GroupDetail }) {
   }
 
   if (assignment.data?.state === 'LOCKED' && group.status === 'DRAWN') {
-    return <p className="mt-12 text-sm text-[#5b5b63]">Einen Moment …</p>;
+    return <p className="mt-12 text-sm text-faint">Einen Moment …</p>;
   }
 
   return (
-    <p className="mt-12 text-sm text-[#5b5b63]">
+    <p className="mt-12 text-sm text-faint">
       {group.status === 'DRAWN' ? 'Noch keine Zuweisung.' : 'Diese Runde ist abgeschlossen.'}
     </p>
   );

@@ -116,7 +116,7 @@ export function NewGroupPage() {
         maxLength={120}
         className="mt-8"
       />
-      {error && <p className="mt-3 text-sm text-[#de0078]">{error}</p>}
+      {error && <p className="mt-3 text-sm text-accent-pink">{error}</p>}
     </div>
   );
 
@@ -140,7 +140,7 @@ export function NewGroupPage() {
         aria-label="Budget in Euro"
         className="mt-8"
       />
-      {error && <p className="mt-3 text-sm text-[#de0078]">{error}</p>}
+      {error && <p className="mt-3 text-sm text-accent-pink">{error}</p>}
     </div>
   );
 
@@ -157,11 +157,11 @@ export function NewGroupPage() {
 
         <div className="mt-8 space-y-4">
           {host && (
-            <div className="flex items-baseline justify-between border-b border-white/[0.09] pb-3.5 pt-2">
-              <span className="truncate text-[1.25rem] font-[350] tracking-[-0.01em] text-[#eef1f7]">
+            <div className="flex items-baseline justify-between border-b border-border pb-3.5 pt-2">
+              <span className="truncate text-[1.25rem] font-[350] tracking-[-0.01em] text-foreground">
                 {host.displayName}
               </span>
-              <span className="shrink-0 pl-3 text-[10px] uppercase tracking-[0.18em] text-[#5b5b63]">
+              <span className="shrink-0 pl-3 text-[10px] uppercase tracking-[0.18em] text-faint">
                 Du
               </span>
             </div>
@@ -199,7 +199,7 @@ export function NewGroupPage() {
             </div>
           ))}
         </div>
-        {error && <p className="mt-3 text-sm text-[#de0078]">{error}</p>}
+        {error && <p className="mt-3 text-sm text-accent-pink">{error}</p>}
       </div>
     </div>
   );

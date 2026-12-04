@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router';
 import { Toaster } from 'sonner';
 import { ErrorBoundary } from './components/common/error-boundary';
+import { ThemeProvider, useTheme } from './components/common/theme';
 import { ApiError } from './lib/api';
 import { router } from './router';
 import './styles/globals.css';
@@ -20,20 +21,33 @@ const queryClient = new QueryClient({
   },
 });
 
+function AppToaster() {
+  const { theme } = useTheme();
+  return (
+    <Toaster
+      position="top-center"
+      theme={theme}
+      toastOptions={{
+        style: {
+          background: 'var(--card)',
+          border: '1px solid var(--border)',
+          color: 'var(--card-foreground)',
+        },
+      }}
+      closeButton
+    />
+  );
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ErrorBoundary>
-        <RouterProvider router={router} />
-      </ErrorBoundary>
-      <Toaster
-        position="top-center"
-        theme="dark"
-        toastOptions={{
-          style: { background: '#141416', border: '1px solid rgba(255,255,255,0.08)', color: '#f4f4f5' },
-        }}
-        closeButton
-      />
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <ErrorBoundary>
+          <RouterProvider router={router} />
+        </ErrorBoundary>
+        <AppToaster />
+      </QueryClientProvider>
+    </ThemeProvider>
   </React.StrictMode>,
 );

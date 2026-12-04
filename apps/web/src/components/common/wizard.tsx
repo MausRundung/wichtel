@@ -1,6 +1,7 @@
 import { useRef, type ReactNode, type TouchEvent } from 'react';
 import { CaretLeft } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from './theme';
 
 export function Wizard({
   index,
@@ -50,11 +51,11 @@ export function Wizard({
   }
 
   return (
-    <div className={cn('fixed inset-0 z-10 overflow-y-auto bg-[#080808]', className)}>
+    <div className={cn('fixed inset-0 z-10 overflow-y-auto bg-background', className)}>
       <div className="flex min-h-dvh flex-col">
-        <div className="h-0.5 w-full shrink-0 bg-white/[0.04]">
+        <div className="h-0.5 w-full shrink-0 bg-border/60">
           <div
-            className="h-full bg-[#3758ff] transition-all duration-300 ease-out"
+            className="h-full bg-accent-blue transition-all duration-300 ease-out"
             style={{ width: `${((index + 1) / steps.length) * 100}%` }}
           />
         </div>
@@ -66,11 +67,12 @@ export function Wizard({
                 type="button"
                 aria-label="Zurück"
                 onClick={() => onIndexChange(index - 1)}
-                className="absolute left-2 top-2 z-20 flex size-11 items-center justify-center rounded-xl text-[#a1a1aa] transition-colors hover:bg-[#141416] hover:text-[#f4f4f5]"
+                className="absolute left-2 top-2 z-20 flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <CaretLeft size={20} weight="duotone" />
               </button>
             )}
+            <ThemeToggle className="absolute right-2 top-2 z-20 size-11" />
 
             <div className="min-h-full overflow-x-clip">
               <div
@@ -103,7 +105,7 @@ export function Wizard({
           </div>
         </div>
 
-        <div className="sticky bottom-0 z-20 bg-[#080808] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
+        <div className="sticky bottom-0 z-20 bg-background px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
           <div className="mx-auto w-full max-w-md">{footer}</div>
         </div>
       </div>
