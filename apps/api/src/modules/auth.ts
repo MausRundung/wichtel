@@ -16,6 +16,13 @@ import { participantCount } from './groups';
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+const RATE_LIMIT_BYPASS_EMAILS = new Set(
+  (env.AUTH_RATE_LIMIT_BYPASS_EMAILS ?? '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean),
+);
+
 function displayNameFromEmail(email: string): string {
   const local = email.split('@')[0] ?? 'Wichtel';
   const words = local
@@ -28,24 +35,32 @@ function displayNameFromEmail(email: string): string {
 }
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
+  const requestCodeIpLimit = app.rateLimit({ max: 10, timeWindow: '1 hour' });
+
   app.post(
     '/auth/request-code',
-    { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } },
-    async (req) => {
+    { config: { rateLimit: false } },
+    async (req, reply) => {
       const { email } = requestCodeSchema.parse(req.body);
+      const bypassRateLimit = RATE_LIMIT_BYPASS_EMAILS.has(email);
 
-      const recent = await db
-        .select()
-        .from(loginCodes)
-        .where(eq(loginCodes.email, email))
-        .orderBy(desc(loginCodes.createdAt))
-        .limit(3);
-      const fifteenMinutesAgo = Date.now() - 15 * 60 * 1000;
-      const recentCount = recent.filter(
-        (row) => row.createdAt.getTime() > fifteenMinutesAgo,
-      ).length;
-      if (recentCount >= 3) {
-        throw new ApiError(429, 'RATE_LIMITED', 'Zu viele Codes angefordert. Kurz warten.');
+      if (!bypassRateLimit) {
+        await requestCodeIpLimit.call(app, req, reply);
+        if (reply.raw.headersSent) return reply;
+
+        const recent = await db
+          .select()
+          .from(loginCodes)
+          .where(eq(loginCodes.email, email))
+          .orderBy(desc(loginCodes.createdAt))
+          .limit(3);
+        const fifteenMinutesAgo = Date.now() - 15 * 60 * 1000;
+        const recentCount = recent.filter(
+          (row) => row.createdAt.getTime() > fifteenMinutesAgo,
+        ).length;
+        if (recentCount >= 3) {
+          throw new ApiError(429, 'RATE_LIMITED', 'Zu viele Codes angefordert. Kurz warten.');
+        }
       }
 
       const code = newLoginCode();

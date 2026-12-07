@@ -21,6 +21,7 @@ const envSchema = z
     MAIL_FROM: z.string().default('Wichteln <hallo@wichteln.local>'),
     OUTBOX_POLL_MS: z.coerce.number().int().min(500).default(2000),
     TRUST_PROXY: boolFromEnv,
+    AUTH_RATE_LIMIT_BYPASS_EMAILS: z.string().optional(),
   })
   .superRefine((value, ctx) => {
     if (value.MAIL_TRANSPORT === 'smtp' && !value.SMTP_URL) {
